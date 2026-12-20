@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase/client";
+import { selectDemoKeys } from "@/lib/supabase/demoKeys";
 import type { DomainId } from "@/lib/shared/domains";
 
 export const dynamic = "force-dynamic";
@@ -35,9 +36,7 @@ export async function GET() {
       .select("id, created_at")
       .order("created_at", { ascending: false })
       .limit(PER_DOMAIN_LIMIT),
-    supabase
-      .from("keys_api_keys")
-      .select("id, name, created_at")
+    selectDemoKeys("id, name, created_at")
       .order("created_at", { ascending: false })
       .limit(PER_DOMAIN_LIMIT),
   ]);
@@ -61,7 +60,7 @@ export async function GET() {
       label: "New agent session started",
       timestamp: row.created_at,
     })),
-    ...(keys.data ?? []).map((row) => ({
+    ...((keys.data ?? []) as unknown as { id: string; name: string; created_at: string }[]).map((row) => ({
       id: `keys-${row.id}`,
       domain: "keys" as const,
       label: `API key created — ${row.name}`,
