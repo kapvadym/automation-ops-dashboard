@@ -9,6 +9,7 @@ import { getDomain } from "@/lib/shared/domains";
 const domain = getDomain("rag");
 
 interface Source {
+  n?: number;
   source: string;
   similarity: number;
 }
@@ -27,7 +28,7 @@ function SourceChips({ sources }: { sources: Source[] }) {
     <ul className="flex flex-wrap gap-1.5">
       {sources.map((s, i) => (
         <li key={i} className="rounded-full border border-line px-2.5 py-1 font-mono text-[11px] text-ink-dim">
-          [{i + 1}] {s.source} · {(s.similarity * 100).toFixed(0)}%
+          [{s.n ?? i + 1}] {s.source} · {(s.similarity * 100).toFixed(0)}%
         </li>
       ))}
     </ul>

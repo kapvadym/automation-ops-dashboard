@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { retrieveRelevantChunks } from "@/lib/rag/retrieval";
 import { generateAnswer } from "@/lib/rag/gemini";
 import { validateQuestion } from "@/lib/rag/validate";
+import { citedSources } from "@/lib/rag/citations";
 import { ragAskRateLimiter } from "@/lib/shared/rateLimit";
 import { withTimeout } from "@/lib/shared/withTimeout";
 import { isProviderBusy } from "@/lib/shared/gemini";
@@ -41,13 +42,7 @@ export async function POST(request: NextRequest) {
 
       const answer = await generateAnswer((question as string).trim(), chunks);
 
-      return {
-        answer,
-        sources: chunks.map((c) => ({
-          source: c.source,
-          similarity: c.similarity,
-        })),
-      };
+      return { answer, sources: citedSources(answer, chunks) };
     })();
 
     const result = await withTimeout(answerPromise, ANSWER_TIMEOUT_MS, "timeout");
